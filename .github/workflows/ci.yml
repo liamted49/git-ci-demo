@@ -1,0 +1,31 @@
+﻿name: CI Demo
+
+on:
+  pull_request:
+    branches: [ ci-demo ]
+  push:
+    branches: [ ci-demo ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify index.html exists
+        run: test -f index.html
+
+      - name: Build artifact (push to ci-demo only)
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+          echo "{ \"sha\": \"${{ github.sha }}\", \"branch\": \"${{ github.ref_name }}\" }" > dist/build-info.json
+
+      - name: Upload artifact (push to ci-demo only)
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: dist/
