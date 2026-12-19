@@ -16,6 +16,10 @@ jobs:
       - name: Verify index.html exists
         run: test -f index.html
 
+      - name: Validate required h1 heading
+        run: |
+          grep -q "<h1>" index.html || (echo "Error: Missing required <h1> heading" && exit 1)
+
       - name: Build artifact (push to ci-demo only)
         if: github.event_name == 'push'
         run: |
